@@ -39,4 +39,18 @@ export class AuthService {
     const { id, role } = account;
     return { token, expiresAt, user: { id, email: account.email, role } };
   }
+
+  async session(authorization: string | undefined) {
+    const token = authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/i)?.[1];
+    if (!token) throw new UnauthorizedException('Sessão inválida ou expirada.');
+
+    const { rows: [user] } = await this.db.query<Pick<Account, 'id' | 'email' | 'role'>>(`
+      SELECT accounts.id, accounts.email, accounts.role
+      FROM auth.sessions AS sessions
+      JOIN auth.accounts AS accounts ON accounts.id = sessions.account_id
+      WHERE sessions.token_hash = $1 AND sessions.expires_at > now()
+    `, [hashToken(token)]);
+    if (!user) throw new UnauthorizedException('Sessão inválida ou expirada.');
+    return { user };
+  }
 }

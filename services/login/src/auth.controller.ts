@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, Controller, Header, HttpCode, Post,
+  BadRequestException, Body, Controller, Get, Header, Headers, HttpCode, Post,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { maxPasswordLength } from './password';
@@ -25,5 +25,11 @@ export class AuthController {
       throw new BadRequestException('Informe e-mail e senha válidos.');
     }
     return this.auth.login(normalizedEmail, password);
+  }
+
+  @Get('session')
+  @Header('Cache-Control', 'no-store')
+  session(@Headers('authorization') authorization: string | undefined) {
+    return this.auth.session(authorization);
   }
 }
