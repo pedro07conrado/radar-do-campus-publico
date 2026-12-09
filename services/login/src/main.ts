@@ -1,5 +1,5 @@
 import { createLoginApp } from './app';
-import { initializeDatabase, openDatabase } from './database';
+import { openDatabase } from './database';
 
 async function main(): Promise<void> {
   const port = Number(process.env.LOGIN_PORT ?? 3001);
@@ -9,7 +9,6 @@ async function main(): Promise<void> {
 
   const db = openDatabase();
   try {
-    await initializeDatabase(db);
     const app = await createLoginApp(db);
     app.enableShutdownHooks();
     await app.listen(port);

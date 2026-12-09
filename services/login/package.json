@@ -8,7 +8,6 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/main.js",
-    "seed": "node --env-file-if-exists=.env dist/seed.js",
     "test": "npm run build && node --test test/*.test.cjs"
   },
   "dependencies": {
