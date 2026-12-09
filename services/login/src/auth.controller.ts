@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, Controller, Get, Header, Headers, HttpCode, Post,
+  BadRequestException, Body, Controller, ForbiddenException, Get, Header, Headers, HttpCode, Post,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { maxPasswordLength } from './password';
@@ -31,5 +31,15 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   session(@Headers('authorization') authorization: string | undefined) {
     return this.auth.session(authorization);
+  }
+
+  @Get('permissions/publish')
+  @Header('Cache-Control', 'no-store')
+  async publicationPermission(@Headers('authorization') authorization: string | undefined) {
+    const session = await this.auth.session(authorization);
+    if (session.user.role !== 'publisher') {
+      throw new ForbiddenException('Apenas publicadores podem publicar avisos.');
+    }
+    return session;
   }
 }
