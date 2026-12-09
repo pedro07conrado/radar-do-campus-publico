@@ -1,20 +1,5 @@
-import 'reflect-metadata';
-import { DynamicModule, Module } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { Database, initializeDatabase, openDatabase } from './database';
-
-@Module({})
-class LoginModule {
-  static register(db: Database): DynamicModule {
-    return {
-      module: LoginModule,
-      providers: [{
-        provide: 'DATABASE_SHUTDOWN',
-        useValue: { onApplicationShutdown: () => db.end() },
-      }],
-    };
-  }
-}
+import { createLoginApp } from './app';
+import { initializeDatabase, openDatabase } from './database';
 
 async function main(): Promise<void> {
   const port = Number(process.env.LOGIN_PORT ?? 3001);
@@ -25,7 +10,7 @@ async function main(): Promise<void> {
   const db = openDatabase();
   try {
     await initializeDatabase(db);
-    const app = await NestFactory.create(LoginModule.register(db), { abortOnError: false });
+    const app = await createLoginApp(db);
     app.enableShutdownHooks();
     await app.listen(port);
   } catch (error) {
