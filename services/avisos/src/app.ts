@@ -5,7 +5,7 @@ import fastifySwaggerUi from "@fastify/swagger-ui";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-type-provider-zod";
 import { db } from "./db/client";
 import { listarTiposAvisoRoute } from "./routes/tipo-avisos.route";
-import { listarInscricoesRoute } from "./routes/inscricoes.route";
+import { inscricoesRoute } from "./routes/inscricoes.route";
 
 async function main(): Promise<void> {
 
@@ -35,7 +35,7 @@ async function main(): Promise<void> {
 
     // Registra as rotas
     app.register(listarTiposAvisoRoute);
-    app.register(listarInscricoesRoute);
+    app.register(inscricoesRoute);
 
     const port = Number(process.env.SERVER_PORT ?? 3333);
     const host = process.env.SERVER_HOST ?? '127.0.0.1';
@@ -55,10 +55,10 @@ async function dbTest(): Promise<void> {
     console.log(notices);
 }
 
-// dbTest().catch(err => {
-//     err instanceof Error ? console.log(err) : console.log(String(err));
-//     process.exit(1);
-// });
+dbTest().catch(err => {
+    err instanceof Error ? console.log(err) : console.log(String(err));
+    process.exit(1);
+});
 
 main().catch(err => {
     err instanceof Error ? console.log(err.message) : console.log(err);

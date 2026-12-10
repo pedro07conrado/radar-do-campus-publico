@@ -1,5 +1,5 @@
 import { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { listarInscricoes } from "../services/inscricoes.service";
+import { atualizarInscricoes, listarInscricoes } from "../services/inscricoes.service";
 import z from "zod";
 
 export const inscricoesSchema = z.object({
@@ -7,7 +7,12 @@ export const inscricoesSchema = z.object({
     createdAt: z.date()
 });
 
-export const listarInscricoesRoute: FastifyPluginAsyncZod = async app => {
+const atualizarInscricoesBodySchema = z.object({
+    userId: z.uuid(),
+    typeIds: z.array(z.number().int().positive())
+});
+
+export const inscricoesRoute: FastifyPluginAsyncZod = async app => {
 
     app.get(
         '/inscricoes',
@@ -22,6 +27,27 @@ export const listarInscricoesRoute: FastifyPluginAsyncZod = async app => {
             },
         }, async () => {
             return listarInscricoes();
+        }
+    )
+
+    app.put(
+        '/inscricoes',
+        {
+            schema: {
+                tags: ['Inscrições'],
+                summary: 'Substitui as inscrições de um usuário',
+                body: atualizarInscricoesBodySchema,
+                response: {
+                    204: z.void(),
+                    404: z.object({ message: z.string() })
+                },
+            },
+        }, async (request, reply) => {
+            const { userId, typeIds } = request.body;
+
+            await atualizarInscricoes(userId, typeIds);
+
+            return reply.code(204).send();
         }
     )
 }
