@@ -4,7 +4,7 @@ import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-type-provider-zod";
 import { db } from "./db/client";
-import { json } from "zod";
+import { tiposAvisoRoute } from "./routes/tipo-avisos";
 
 async function main(): Promise<void> {
 
@@ -31,6 +31,14 @@ async function main(): Promise<void> {
     app.register(fastifySwaggerUi, {
         routePrefix: '/avisos'
     });
+
+    app.register(tiposAvisoRoute);
+
+    const port = Number(process.env.SERVER_PORT ?? 3333);
+    const host = process.env.SERVER_HOST ?? '127.0.0.1';
+
+    await app.listen({ port, host });
+    console.log(`Serviço de avisos ouvindo em http://${host}:${port}`);
 }
 
 async function dbTest(): Promise<void> {
