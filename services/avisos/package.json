@@ -4,9 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/server.ts",
-    "migrate-generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate"
+    "dev": "tsx watch --env-file=.env src/app.ts"
   },
   "keywords": [],
   "author": "",

@@ -25,7 +25,7 @@ export const accounts = auth.table('accounts', {
 //============= RADAR =============
 export const tiposAviso = radar.table('tipos_aviso', {
     id: smallint().primaryKey().generatedAlwaysAsIdentity(),
-    name: text().notNull().unique()
+    name: text('nome').notNull().unique()
 });
 
 export const inscricoes = radar.table('inscricoes', {
