@@ -1,29 +1,22 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/client";
-import { accounts, inscricoes } from "../db/schemas";
+import { inscricoes } from "../db/schemas";
 
 export type Inscricoes = {
     typeId: number;
     createdAt: Date;
 };
 
-export async function listarInscricoes(): Promise<Inscricoes[]> {
+export async function listarInscricoesPorUsuario(
+    userId: string
+): Promise<Inscricoes[]> {
     return db
         .select({
             typeId: inscricoes.typeId,
             createdAt: inscricoes.createdAt
         })
-        .from(inscricoes);
-}
-
-export async function usuarioExiste(userId: string): Promise<boolean> {
-    const [usuario] = await db
-        .select({ id: accounts.id })
-        .from(accounts)
-        .where(eq(accounts.id, userId))
-        .limit(1);
-
-    return usuario !== undefined;
+        .from(inscricoes)
+        .where(eq(inscricoes.userId, userId));
 }
 
 export async function substituirInscricoes(

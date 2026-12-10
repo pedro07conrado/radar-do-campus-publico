@@ -8,7 +8,6 @@ export const inscricoesSchema = z.object({
 });
 
 const atualizarInscricoesBodySchema = z.object({
-    userId: z.uuid(),
     typeIds: z.array(z.number().int().positive())
 });
 
@@ -19,14 +18,18 @@ export const inscricoesRoute: FastifyPluginAsyncZod = async app => {
         {
             schema: {
                 tags: ['Inscrições'],
-                summary: 'Lista as inscrições existentes',
+                summary: 'Lista as inscrições do usuário autenticado',
+                headers: z.object({
+                    authorization: z.string().optional()
+                }),
                 response: {
                     200: z.array(inscricoesSchema),
+                    401: z.object({ message: z.string() }),
                     404: z.object({ message: z.string() })
                 },
             },
-        }, async () => {
-            return listarInscricoes();
+        }, async (request) => {
+            return listarInscricoes(request.headers.authorization);
         }
     )
 
@@ -35,17 +38,21 @@ export const inscricoesRoute: FastifyPluginAsyncZod = async app => {
         {
             schema: {
                 tags: ['Inscrições'],
-                summary: 'Substitui as inscrições de um usuário',
+                summary: 'Substitui as inscrições do usuário autenticado',
+                headers: z.object({
+                    authorization: z.string().optional()
+                }),
                 body: atualizarInscricoesBodySchema,
                 response: {
                     204: z.void(),
+                    401: z.object({ message: z.string() }),
                     404: z.object({ message: z.string() })
                 },
             },
         }, async (request, reply) => {
-            const { userId, typeIds } = request.body;
+            const { typeIds } = request.body;
 
-            await atualizarInscricoes(userId, typeIds);
+            await atualizarInscricoes(request.headers.authorization, typeIds);
 
             return reply.code(204).send();
         }

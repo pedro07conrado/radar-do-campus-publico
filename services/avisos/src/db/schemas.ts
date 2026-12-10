@@ -22,6 +22,12 @@ export const accounts = auth.table('accounts', {
     passwordHash: text('password_hash').notNull()
 }, (t) => [check('accounts_role_check', sql`${t.role} in ('student', 'publisher')`)]);
 
+export const sessions = auth.table('sessions', {
+    tokenHash: text('token_hash').primaryKey(),
+    accountId: uuid('account_id').notNull().references(() => accounts.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull()
+});
+
 //============= RADAR =============
 export const tiposAviso = radar.table('tipos_aviso', {
     id: smallint().primaryKey().generatedAlwaysAsIdentity(),

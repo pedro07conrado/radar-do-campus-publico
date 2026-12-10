@@ -18,7 +18,6 @@ async function main(): Promise<void> {
         origin: '*',
         methods: ['GET', 'PUT', 'POST']
     });
-
     app.register(fastifySwagger, {
         openapi: {
             info: {
@@ -28,7 +27,6 @@ async function main(): Promise<void> {
         },
         transform: jsonSchemaTransform
     });
-
     app.register(fastifySwaggerUi, {
         routePrefix: '/avisos'
     });
