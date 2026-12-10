@@ -6,7 +6,7 @@ export async function listarTiposAviso(): Promise<TipoAviso[]> {
     const tipos = await listarTiposAvisoRepo();
 
     if (tipos.length === 0) {
-        throw new NotFoundError();
+        throw new NotFoundError("Nenhum tipo de aviso foi encontrado.");
     }
 
     return tipos;

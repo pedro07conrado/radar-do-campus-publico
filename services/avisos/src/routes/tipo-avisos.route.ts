@@ -1,6 +1,6 @@
 // GET /tipos-aviso
 // GET /inscricoes 
-// PUT /incricoes 
+// PUT /inscricoes 
 // POST /avisos
 
 import { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -16,7 +16,7 @@ const errorSchema = z.object({
     message: z.string(),
 });
 
-export const tiposAvisoRoute: FastifyPluginAsyncZod = async app => {
+export const listarTiposAvisoRoute: FastifyPluginAsyncZod = async app => {
     app.get(
         '/tipos-aviso',
         {

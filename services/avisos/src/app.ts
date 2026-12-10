@@ -4,7 +4,8 @@ import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-type-provider-zod";
 import { db } from "./db/client";
-import { tiposAvisoRoute } from "./routes/tipo-avisos";
+import { listarTiposAvisoRoute } from "./routes/tipo-avisos.route";
+import { listarInscricoesRoute } from "./routes/inscricoes.route";
 
 async function main(): Promise<void> {
 
@@ -32,7 +33,9 @@ async function main(): Promise<void> {
         routePrefix: '/avisos'
     });
 
-    app.register(tiposAvisoRoute);
+    // Registra as rotas
+    app.register(listarTiposAvisoRoute);
+    app.register(listarInscricoesRoute);
 
     const port = Number(process.env.SERVER_PORT ?? 3333);
     const host = process.env.SERVER_HOST ?? '127.0.0.1';
