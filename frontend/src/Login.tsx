@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { login } from './api'
+import { login, type Sessao } from './api'
 
-export default function Login({ onLogin }: { onLogin: (token: string) => void }) {
+export default function Login({ onLogin }: { onLogin: (sessao: Sessao) => void }) {
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(false)
 
@@ -11,8 +11,7 @@ export default function Login({ onLogin }: { onLogin: (token: string) => void })
     setErro('')
     setCarregando(true)
     try {
-      const { token } = await login(String(form.get('email')), String(form.get('senha')))
-      onLogin(token)
+      onLogin(await login(String(form.get('email')), String(form.get('senha'))))
     } catch (err) {
       setErro((err as Error).message)
     } finally {

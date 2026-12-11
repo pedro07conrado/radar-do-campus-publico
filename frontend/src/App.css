@@ -35,6 +35,7 @@ label {
 }
 
 input,
+select,
 textarea {
   font: inherit;
   padding: 8px 10px;
@@ -45,6 +46,7 @@ textarea {
 }
 
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
@@ -75,4 +77,24 @@ button.link {
 .erro { color: #d93025; margin: 0; }
 .ok { color: #188038; margin: 0; }
 
-main > button.link { margin-top: 16px; }
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  color: var(--text-h);
+}
+
+label.opcao {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+}

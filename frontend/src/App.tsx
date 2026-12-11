@@ -1,29 +1,37 @@
 import { useState } from 'react'
+import type { Sessao } from './api'
 import Login from './Login'
-import Notificacao from './Notificacao'
+import NovoAviso from './NovoAviso'
+import Inscricoes from './Inscricoes'
 import './App.css'
 
-export default function App() {
-  const [token, setToken] = useState(() => localStorage.getItem('token'))
-
-  function salvarToken(t: string | null) {
-    if (t) localStorage.setItem('token', t)
-    else localStorage.removeItem('token')
-    setToken(t)
+function sessaoSalva(): Sessao | null {
+  try {
+    return JSON.parse(localStorage.getItem('sessao') ?? 'null')
+  } catch {
+    return null
   }
+}
+
+export default function App() {
+  const [sessao, setSessao] = useState(sessaoSalva)
+
+  function salvarSessao(s: Sessao | null) {
+    if (s) localStorage.setItem('sessao', JSON.stringify(s))
+    else localStorage.removeItem('sessao')
+    setSessao(s)
+  }
+
+  const sair = () => salvarSessao(null)
 
   return (
     <main>
-      {token ? (
-        <Notificacao token={token} onLogout={() => salvarToken(null)} />
+      {!sessao ? (
+        <Login onLogin={salvarSessao} />
+      ) : sessao.user.role === 'publisher' ? (
+        <NovoAviso token={sessao.token} onLogout={sair} />
       ) : (
-        <>
-          <Login onLogin={salvarToken} />
-          {/* shortcut: pula o login sem backend, remover quando a API de auth existir */}
-          <button type="button" className="link" onClick={() => salvarToken('dev')}>
-            Ir para notificação (sem login)
-          </button>
-        </>
+        <Inscricoes token={sessao.token} onLogout={sair} />
       )}
     </main>
   )
