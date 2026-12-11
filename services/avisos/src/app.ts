@@ -3,9 +3,9 @@ import fastifyCors from "@fastify/cors";
 import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUi from "@fastify/swagger-ui";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-type-provider-zod";
-import { db } from "./db/client";
 import { listarTiposAvisoRoute } from "./routes/tipo-avisos.route";
 import { inscricoesRoute } from "./routes/inscricoes.route";
+import { avisoRoute } from "./routes/avisos.route";
 
 async function main(): Promise<void> {
 
@@ -28,12 +28,13 @@ async function main(): Promise<void> {
         transform: jsonSchemaTransform
     });
     app.register(fastifySwaggerUi, {
-        routePrefix: '/avisos'
+        routePrefix: '/'
     });
 
     // Registra as rotas
     app.register(listarTiposAvisoRoute);
     app.register(inscricoesRoute);
+    app.register(avisoRoute);
 
     const port = Number(process.env.SERVER_PORT ?? 3333);
     const host = process.env.SERVER_HOST ?? '127.0.0.1';
@@ -41,22 +42,6 @@ async function main(): Promise<void> {
     await app.listen({ port, host });
     console.log(`Serviço de avisos ouvindo em http://${host}:${port}`);
 }
-
-async function dbTest(): Promise<void> {
-
-    const accounts = await db.query.accounts.findMany();
-    const notices = await db.query.tiposAviso.findMany();
-    console.log("CONTAS:");
-    console.log(accounts);
-    console.log("\n");
-    console.log("TIPO DE AVISOS:");
-    console.log(notices);
-}
-
-dbTest().catch(err => {
-    err instanceof Error ? console.log(err) : console.log(String(err));
-    process.exit(1);
-});
 
 main().catch(err => {
     err instanceof Error ? console.log(err.message) : console.log(err);

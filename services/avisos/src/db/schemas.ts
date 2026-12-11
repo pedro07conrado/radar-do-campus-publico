@@ -48,7 +48,7 @@ export const avisos = radar.table('avisos', {
     title: text('titulo').notNull(),
     description: text('descricao').notNull(),
     typeId: smallint('tipo_id').notNull().references(() => tiposAviso.id),
-    authId: uuid('autor_id').notNull().references(() => accounts.id),
+    authorId: uuid('autor_id').notNull().references(() => accounts.id),
     publishedAt: timestamp('publicado_em', { withTimezone: true }).notNull().defaultNow()
 });
 
