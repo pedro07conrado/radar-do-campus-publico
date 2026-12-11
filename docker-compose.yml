@@ -15,5 +15,95 @@ services:
       timeout: 3s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672" # painel: http://localhost:15672 (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025" # caixa de e-mail: http://localhost:8025
+
+  email-consumer:
+    build:
+      context: ./services/email-consumer
+      network: host # usa o DNS da máquina para baixar dependências do Maven
+    deploy:
+      replicas: 2
+    restart: unless-stopped
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      JDBC_URL: jdbc:postgresql://postgres:5432/postgres?user=postgres&password=postgres
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Roda as migrations uma vez e sai; login e avisos só sobem depois que ela termina.
+  migrate:
+    build:
+      context: ./database
+      network: host
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  login:
+    build:
+      context: ./services/login
+      network: host
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
+      LOGIN_PORT: "3001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  avisos:
+    build:
+      context: ./services/avisos
+      network: host
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "3333"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  # Única porta pública da aplicação: front e API pelo mesmo endereço.
+  nginx:
+    build:
+      context: ./frontend
+      network: host
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - login
+      - avisos
+
 volumes:
   pgdata:

@@ -1,27 +1,55 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+const API_URL = import.meta.env.VITE_API_URL ?? ''
 
-async function post<T>(path: string, body: unknown, token?: string): Promise<T> {
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function request<T>(method: string, path: string, token?: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
-    method: 'POST',
+    method,
     headers: {
-      'Content-Type': 'application/json',
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
       ...(token && { Authorization: `Bearer ${token}` }),
     },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   })
-  if (!res.ok) throw new Error(`Erro ${res.status}: ${await res.text()}`)
+  if (!res.ok) {
+    const erro = await res.json().catch(() => null)
+    throw new ApiError(res.status, erro?.message ?? `Erro ${res.status}`)
+  }
   return res.status === 204 ? (undefined as T) : res.json()
 }
 
-export const login = (email: string, senha: string) =>
-  post<{ token: string }>('/auth/login', { email, senha })
+export type Role = 'student' | 'publisher'
+export type Sessao = { token: string; user: { id: string; email: string; role: Role } }
 
-export type Notificacao = {
-  destinatario: string
-  assunto: string
-  mensagem: string
-  enviarEm: string
+export const login = (email: string, password: string) =>
+  request<Sessao>('POST', '/auth/login', undefined, { email, password })
+
+export type TipoAviso = { id: number; name: string }
+
+export const listarTiposAviso = () => request<TipoAviso[]>('GET', '/tipos-aviso')
+
+export async function listarInscricoes(token: string): Promise<number[]> {
+  try {
+    const inscricoes = await request<{ typeId: number }[]>('GET', '/inscricoes', token)
+    return inscricoes.map(i => i.typeId)
+  } catch (err) {
+    // O backend responde 404 quando o aluno ainda não se inscreveu em nada.
+    if (err instanceof ApiError && err.status === 404) return []
+    throw err
+  }
 }
 
-export const criarNotificacao = (n: Notificacao, token: string) =>
-  post<void>('/notificacoes', n, token)
+export const salvarInscricoes = (token: string, typeIds: number[]) =>
+  request<void>('PUT', '/inscricoes', token, { typeIds })
+
+export type NovoAviso = { typeId: number; title: string; description: string }
+
+export const criarAviso = (token: string, aviso: NovoAviso) =>
+  request<{ id: string }>('POST', '/avisos', token, aviso)

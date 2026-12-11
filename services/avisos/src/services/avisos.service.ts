@@ -7,6 +7,7 @@ import {
     criarAviso as criarAvisoRepo,
 } from "../repositories/avisos.repository";
 import { usuarioAutenticado } from "./auth.service";
+import { publicarNotificacoes } from "../queue/rabbitmq";
 
 export async function criarAviso(
     authorization: string | undefined,
@@ -25,8 +26,9 @@ export async function criarAviso(
         authorId: usuario.id
     }
 
+    let resultado;
     try {
-        return await criarAvisoRepo(newAviso);
+        resultado = await criarAvisoRepo(newAviso);
     } catch (error) {
         if (isForeignKeyViolation(error)) {
             throw new NotFoundError("Tipo de aviso não encontrado.");
@@ -34,4 +36,21 @@ export async function criarAviso(
 
         throw error;
     }
+
+    const { criado, inscritos } = resultado;
+    try {
+        await publicarNotificacoes(inscritos.map(({ userId, email }) => ({
+            avisoId: criado.id,
+            usuarioId: userId,
+            email,
+            titulo: criado.title,
+            descricao: criado.description
+        })));
+    } catch (error) {
+        // O aviso já foi salvo: responder erro faria o publicador repetir o POST e duplicar o aviso.
+        // shortcut: os envios ficam 'pendente' sem mensagem na fila; usar a outbox do diagrama se precisar reenviar sozinho.
+        console.error(`Aviso ${criado.id} salvo, mas falhou ao publicar no RabbitMQ:`, error);
+    }
+
+    return criado;
 }
