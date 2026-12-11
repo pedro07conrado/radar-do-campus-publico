@@ -7,6 +7,7 @@ export type NotificacaoAviso = {
     avisoId: string,
     usuarioId: string,
     email: string,
+    tipo: string,
     titulo: string,
     descricao: string
 };

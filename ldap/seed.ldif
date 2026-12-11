@@ -1,0 +1,36 @@
+# Contas de demonstração (as mesmas que existiam em auth.accounts, com os mesmos ids).
+# Senhas: estudante-demo-123 e publicador-demo-123. Não use em produção.
+#
+# Estrutura (equivalente à antiga tabela auth.accounts):
+#   uid          -> id (uuid, referenciado por sessions, inscricoes, avisos e envios)
+#   mail         -> email
+#   employeeType -> role (student | publisher)
+#   userPassword -> password_hash
+
+dn: dc=radar,dc=local
+objectClass: dcObject
+objectClass: organization
+dc: radar
+o: Radar do Campus
+
+dn: ou=usuarios,dc=radar,dc=local
+objectClass: organizationalUnit
+ou: usuarios
+
+dn: uid=00000000-0000-4000-8000-000000000001,ou=usuarios,dc=radar,dc=local
+objectClass: inetOrgPerson
+uid: 00000000-0000-4000-8000-000000000001
+cn: Estudante
+sn: Demo
+mail: estudante@example.test
+employeeType: student
+userPassword: {SSHA}SsXtXlo5RugXIaek1oe3zchLOtv3g0XbLv4tyg==
+
+dn: uid=00000000-0000-4000-8000-000000000002,ou=usuarios,dc=radar,dc=local
+objectClass: inetOrgPerson
+uid: 00000000-0000-4000-8000-000000000002
+cn: Publicador
+sn: Demo
+mail: publicador@example.test
+employeeType: publisher
+userPassword: {SSHA}wuFFCQpGBF5qK0KXcBj51RjvkHaC++zVq/4T7A==

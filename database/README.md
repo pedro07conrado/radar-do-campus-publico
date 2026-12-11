@@ -4,8 +4,10 @@ Migrations de todos os serviços do Radar do Campus, em um só lugar. O versiona
 
 | Schema | Dono | Tabelas |
 |--------|------|---------|
-| `auth` | Serviço de login | `accounts`, `sessions` |
+| `auth` | Serviço de login | `sessions` |
 | `radar` | Serviço de avisos | `tipos_aviso`, `inscricoes`, `avisos`, `envios` |
+
+As contas (email, senha e perfil) ficam no LDAP, não no Postgres: veja [`ldap/`](../ldap/). As tabelas guardam só o id do usuário (o `uid` da entrada no LDAP), sem chave estrangeira.
 
 ## Como rodar
 
@@ -21,14 +23,14 @@ Rode as migrations antes de iniciar qualquer serviço: os serviços não criam t
 
 ## Contas de demonstração
 
-A migration `seed-contas-demo` cria:
+As contas vêm do `ldap/seed.ldif`, carregado na primeira vez que o container `ldap` sobe:
 
 | Email | Senha | Perfil |
 |-------|-------|--------|
 | `estudante@example.test` | `estudante-demo-123` | `student` |
 | `publicador@example.test` | `publicador-demo-123` | `publisher` |
 
-As senhas estão no repositório: não use esse banco em produção sem remover essas contas.
+As senhas estão no repositório: não use esse LDAP em produção sem remover essas contas. A antiga migration `seed-contas-demo` ainda roda, mas a `contas-no-ldap` apaga a tabela `auth.accounts` logo depois.
 
 ## Comandos
 
@@ -68,11 +70,12 @@ O `down` faz o caminho inverso: roda a seção `-- Down Migration` da última mi
 - Cada arquivo tem duas seções:
   ```sql
   -- Up Migration
-  ALTER TABLE auth.accounts ADD COLUMN nome text;
+  ALTER TABLE radar.avisos ADD COLUMN resumo text;
 
   -- Down Migration
-  ALTER TABLE auth.accounts DROP COLUMN nome;
+  ALTER TABLE radar.avisos DROP COLUMN resumo;
   ```
 - Nunca edite uma migration que já foi aplicada; crie uma nova.
-- A ordem importa: as tabelas de `radar` apontam para `auth.accounts`, então a migration de `auth` vem antes (timestamp menor).
+- A ordem importa: as migrations rodam por timestamp, então uma migration nova precisa de timestamp maior que todas as já aplicadas.
+- A `contas-no-ldap` não tem `down`: senhas e perfis estão no LDAP, não há como reconstruir `auth.accounts`.
 - Cuidado: `down` apaga as tabelas da migration desfeita, com todos os dados.

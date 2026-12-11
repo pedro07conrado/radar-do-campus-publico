@@ -4,15 +4,16 @@ import { NestFactory } from '@nestjs/core';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { Database } from './database';
+import { Ldap } from './ldap';
 
 @Module({})
 class LoginModule {
-  static register(db: Database): DynamicModule {
+  static register(db: Database, ldap: Ldap): DynamicModule {
     return {
       module: LoginModule,
       controllers: [AuthController],
       providers: [
-        { provide: AuthService, useValue: new AuthService(db) },
+        { provide: AuthService, useValue: new AuthService(db, ldap) },
         {
           provide: 'DATABASE_SHUTDOWN',
           useValue: { onApplicationShutdown: () => db.end() },
@@ -22,6 +23,6 @@ class LoginModule {
   }
 }
 
-export function createLoginApp(db: Database) {
-  return NestFactory.create(LoginModule.register(db), { abortOnError: false });
+export function createLoginApp(db: Database, ldap: Ldap) {
+  return NestFactory.create(LoginModule.register(db, ldap), { abortOnError: false });
 }

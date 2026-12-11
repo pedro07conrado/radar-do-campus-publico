@@ -25,8 +25,13 @@ public class EmailService {
         var msg = new MimeMessage(session);
         msg.setFrom(remetente);
         msg.setRecipients(Message.RecipientType.TO, n.email());
-        msg.setSubject("[Radar do Campus] " + n.titulo(), "UTF-8");
+        msg.setSubject(assunto(n), "UTF-8");
         msg.setText(n.descricao(), "UTF-8");
         Transport.send(msg);
+    }
+
+    static String assunto(Notificacao n) {
+        String tipo = n.tipo() == null || n.tipo().isBlank() ? "" : " · " + n.tipo();
+        return "[Radar do Campus" + tipo + "] " + n.titulo();
     }
 }

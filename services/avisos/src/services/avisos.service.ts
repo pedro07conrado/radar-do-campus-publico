@@ -8,6 +8,7 @@ import {
 } from "../repositories/avisos.repository";
 import { usuarioAutenticado } from "./auth.service";
 import { publicarNotificacoes } from "../queue/rabbitmq";
+import { buscarEmails } from "../ldap/usuarios";
 
 export async function criarAviso(
     authorization: string | undefined,
@@ -37,19 +38,26 @@ export async function criarAviso(
         throw error;
     }
 
-    const { criado, inscritos } = resultado;
+    const { criado, tipo, inscritos } = resultado;
     try {
-        await publicarNotificacoes(inscritos.map(({ userId, email }) => ({
+        const emails = await buscarEmails(inscritos);
+        const semEmail = inscritos.filter(id => !emails.has(id));
+        if (semEmail.length > 0) {
+            console.error(`Aviso ${criado.id}: inscritos sem conta no LDAP, sem e-mail: ${semEmail.join(', ')}`);
+        }
+
+        await publicarNotificacoes([...emails].map(([usuarioId, email]) => ({
             avisoId: criado.id,
-            usuarioId: userId,
+            usuarioId,
             email,
+            tipo,
             titulo: criado.title,
             descricao: criado.description
         })));
     } catch (error) {
         // O aviso já foi salvo: responder erro faria o publicador repetir o POST e duplicar o aviso.
         // shortcut: os envios ficam 'pendente' sem mensagem na fila; usar a outbox do diagrama se precisar reenviar sozinho.
-        console.error(`Aviso ${criado.id} salvo, mas falhou ao publicar no RabbitMQ:`, error);
+        console.error(`Aviso ${criado.id} salvo, mas falhou ao buscar e-mails no LDAP ou publicar no RabbitMQ:`, error);
     }
 
     return criado;
