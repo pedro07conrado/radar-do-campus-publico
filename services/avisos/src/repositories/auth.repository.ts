@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "../db/client";
-import { accounts, sessions } from "../db/schemas";
+import { sessions } from "../db/schemas";
 
 export type UsuarioAutenticado = {
     id: string;
@@ -16,12 +16,11 @@ function hashToken(token: string): string {
 export async function buscarUsuarioPorToken(token: string): Promise<UsuarioAutenticado | null> {
     const [usuario] = await db
         .select({
-            id: accounts.id,
-            email: accounts.email,
-            role: accounts.role,
+            id: sessions.accountId,
+            email: sessions.email,
+            role: sessions.role,
         })
         .from(sessions)
-        .innerJoin(accounts, eq(accounts.id, sessions.accountId))
         .where(
             and(
                 eq(sessions.tokenHash, hashToken(token)),

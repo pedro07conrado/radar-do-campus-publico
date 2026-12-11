@@ -15,6 +15,23 @@ services:
       timeout: 3s
       retries: 5
 
+  # Diretório de usuários: contas, senhas e perfis (antes em auth.accounts no Postgres).
+  ldap:
+    build:
+      context: ./ldap
+      network: host
+    environment:
+      LDAP_ADMIN_PASSWORD: admin
+    ports:
+      - "389:389"
+    volumes:
+      - ldapdata:/var/lib/openldap/openldap-data
+    healthcheck:
+      test: ["CMD-SHELL", "ldapwhoami -x -H ldap://localhost -D cn=admin,dc=radar,dc=local -w \"$$LDAP_ADMIN_PASSWORD\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   rabbitmq:
     image: rabbitmq:4-management
     ports:
@@ -71,9 +88,15 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/postgres
       LOGIN_PORT: "3001"
+      LDAP_URL: ldap://ldap:389
+      LDAP_BIND_DN: cn=admin,dc=radar,dc=local
+      LDAP_BIND_PASSWORD: admin
+      LDAP_BASE_DN: ou=usuarios,dc=radar,dc=local
     depends_on:
       migrate:
         condition: service_completed_successfully
+      ldap:
+        condition: service_healthy
 
   avisos:
     build:
@@ -85,9 +108,15 @@ services:
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: "3333"
+      LDAP_URL: ldap://ldap:389
+      LDAP_BIND_DN: cn=admin,dc=radar,dc=local
+      LDAP_BIND_PASSWORD: admin
+      LDAP_BASE_DN: ou=usuarios,dc=radar,dc=local
     depends_on:
       migrate:
         condition: service_completed_successfully
+      ldap:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
 
@@ -107,3 +136,4 @@ services:
 
 volumes:
   pgdata:
+  ldapdata:

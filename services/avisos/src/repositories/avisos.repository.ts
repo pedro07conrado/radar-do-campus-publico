@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/client";
-import { accounts, avisos, envios, inscricoes } from "../db/schemas";
+import { avisos, envios, inscricoes, tiposAviso } from "../db/schemas";
 
 export type CriarAvisoSchema = {
     title: string,
@@ -18,14 +18,9 @@ export type ReturnAvisoSchema = {
     publishedAt: Date
 }
 
-export type Inscrito = {
-    userId: string,
-    email: string
-};
-
 export async function criarAviso(
     aviso: CriarAvisoSchema
-): Promise<{ criado: ReturnAvisoSchema, inscritos: Inscrito[] }> {
+): Promise<{ criado: ReturnAvisoSchema, tipo: string, inscritos: string[] }> {
     return db.transaction(async tx => {
         const [criado] = await tx.insert(avisos).values(aviso).returning();
 
@@ -33,10 +28,15 @@ export async function criarAviso(
             throw new Error('Falha ao criar aviso.');
         }
 
+        // Nome do tipo vai na mensagem da fila para aparecer no e-mail.
+        const [tipo] = await tx
+            .select({ name: tiposAviso.name })
+            .from(tiposAviso)
+            .where(eq(tiposAviso.id, aviso.typeId));
+
         const inscritos = await tx
-            .select({ userId: inscricoes.userId, email: accounts.email })
+            .select({ userId: inscricoes.userId })
             .from(inscricoes)
-            .innerJoin(accounts, eq(accounts.id, inscricoes.userId))
             .where(eq(inscricoes.typeId, aviso.typeId));
 
         if (inscritos.length > 0) {
@@ -48,6 +48,6 @@ export async function criarAviso(
             );
         }
 
-        return { criado, inscritos };
+        return { criado, tipo: tipo!.name, inscritos: inscritos.map(i => i.userId) };
     });
 }
