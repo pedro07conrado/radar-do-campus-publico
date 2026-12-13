@@ -1,11 +1,18 @@
 # Radar do Campus
 
+
 Projeto acadêmico de Sistemas Distribuídos da UTFPR: um portal de avisos do campus com notificações assíncronas por e-mail.
 
 - **Publicador:** publica avisos de um tipo: Comunicado, Vaga de estágio ou Projeto de extensão.
 - **Aluno:** escolhe de quais tipos quer receber e recebe cada aviso novo por e-mail.
 
-**Sumário:** [Arquitetura](#arquitetura) · [Tecnologias](#tecnologias) · [Interface dos serviços](#interface-dos-serviços) · [Fluxos principais](#fluxos-principais) · [Aspectos de sistemas distribuídos](#aspectos-de-sistemas-distribuídos) · [Como executar](#como-executar)
+
+
+**Sumário:** [Vídeo de apresentação](#vídeo-de-apresentação) · [Arquitetura](#arquitetura) · [Tecnologias](#tecnologias) · [Interface dos serviços](#interface-dos-serviços) · [Fluxos principais](#fluxos-principais) · [Aspectos de sistemas distribuídos](#aspectos-de-sistemas-distribuídos) · [Como executar](#como-executar)
+
+## Vídeo de apresentação
+
+[Assista no YouTube](https://youtu.be/5J0o-FgaakM?si=lL49Ho432f2UfnN0)
 
 ## Arquitetura
 
